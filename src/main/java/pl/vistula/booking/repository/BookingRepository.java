@@ -3,23 +3,35 @@ package pl.vistula.booking.repository;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import pl.vistula.booking.domain.Booking;
 import pl.vistula.booking.domain.BookingStatus;
 
+/**
+ * Reads that feed a response carry {@code @EntityGraph} so the service is
+ * fetched in the same query.
+ *
+ * <p>Without it the lazy {@code serviceOffering} proxy is still uninitialised
+ * when Jackson serialises the response - the transaction has already closed and
+ * {@code spring.jpa.open-in-view} is off - which fails with
+ * LazyInitializationException. Fetching it up front also avoids one extra
+ * query per booking in a list.
+ */
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     /**
      * Core business rule: two bookings of the same service may not overlap.
      *
      * <p>Two half-open intervals [a1, a2) and [b1, b2) overlap exactly when
-     * {@code a1 < b2 && a2 > b1}. Using half-open intervals is what makes a
-     * booking ending at 10:00 and one starting at 10:00 not a conflict.
+     * {@code a1 < b2 && a2 > b1}. Half-open is what makes a booking ending at
+     * 10:00 and one starting at 10:00 not a conflict.
      *
      * <p>{@code excludedId} lets an existing booking be rescheduled without
-     * conflicting with itself; pass a negative value when creating.
+     * conflicting with itself; pass a value no row can have when creating.
      */
     @Query("""
             select count(b) > 0 from Booking b
@@ -35,13 +47,24 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                               @Param("occupying") Collection<BookingStatus> occupying,
                               @Param("excludedId") Long excludedId);
 
+    long countByServiceOfferingId(Long serviceOfferingId);
+
+    @EntityGraph(attributePaths = "serviceOffering")
+    Optional<Booking> findWithServiceById(Long id);
+
+    @EntityGraph(attributePaths = "serviceOffering")
     List<Booking> findByStatusOrderByStartsAtAsc(BookingStatus status);
 
+    @EntityGraph(attributePaths = "serviceOffering")
     List<Booking> findAllByOrderByStartsAtAsc();
 
+    @EntityGraph(attributePaths = "serviceOffering")
     List<Booking> findByServiceOfferingIdOrderByStartsAtAsc(Long serviceOfferingId);
 
-    /** Bookings of one service inside a day, used to compute free slots. */
+    /**
+     * Bookings of one service inside a time window, used to compute free slots.
+     * No entity graph: the calculator only reads start and end times.
+     */
     List<Booking> findByServiceOfferingIdAndStatusInAndStartsAtBetweenOrderByStartsAtAsc(
             Long serviceOfferingId,
             Collection<BookingStatus> statuses,
