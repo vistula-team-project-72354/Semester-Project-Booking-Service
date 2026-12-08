@@ -21,19 +21,19 @@ import java.math.BigDecimal;
  */
 public record ServiceOfferingRequest(
 
-        @NotBlank(message = "name must not be blank")
-        @Size(max = 120, message = "name must be at most 120 characters")
+        @NotBlank(message = "Enter a name.")
+        @Size(max = 120, message = "Use at most 120 characters.")
         String name,
 
-        @Min(value = 5, message = "durationMinutes must be at least 5")
-        @Max(value = 480, message = "durationMinutes must be at most 480")
+        @Min(value = 5, message = "Use at least 5 minutes.")
+        @Max(value = 480, message = "Use at most 480 minutes.")
         int durationMinutes,
 
-        @NotNull(message = "price is required")
-        @DecimalMin(value = "0.00", message = "price must not be negative")
-        @Digits(integer = 8, fraction = 2, message = "price must have at most 2 decimal places")
+        @NotNull(message = "Enter a price.")
+        @DecimalMin(value = "0.00", message = "Use a price of 0.00 or more.")
+        @Digits(integer = 8, fraction = 2, message = "Use at most 2 decimal places.")
         BigDecimal price,
 
-        @NotNull(message = "active is required")
+        @NotNull(message = "State whether the service is active.")
         Boolean active) {
 }

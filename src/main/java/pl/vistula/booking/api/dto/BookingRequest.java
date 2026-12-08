@@ -19,26 +19,26 @@ import java.time.LocalDateTime;
  */
 public record BookingRequest(
 
-        @NotNull(message = "serviceId is required")
+        @NotNull(message = "Choose a service.")
         Long serviceId,
 
-        @NotBlank(message = "customerName must not be blank")
-        @Size(max = 120, message = "customerName must be at most 120 characters")
+        @NotBlank(message = "Enter a name.")
+        @Size(max = 120, message = "Use at most 120 characters.")
         String customerName,
 
-        @NotBlank(message = "customerPhone must not be blank")
+        @NotBlank(message = "Enter a phone number.")
         @Pattern(regexp = "^[+]?[0-9 ()-]{7,40}$",
-                message = "customerPhone must be 7-40 characters of digits, spaces, (), - and an optional leading +")
+                message = "Use 7-40 characters: digits, spaces, (), - and an optional leading +.")
         String customerPhone,
 
-        @Email(message = "customerEmail must be a valid e-mail address")
-        @Size(max = 160, message = "customerEmail must be at most 160 characters")
+        @Email(message = "Enter a valid e-mail address.")
+        @Size(max = 160, message = "Use at most 160 characters.")
         String customerEmail,
 
-        @NotNull(message = "startsAt is required")
-        @Future(message = "startsAt must be in the future")
+        @NotNull(message = "Pick a start time.")
+        @Future(message = "Pick a time in the future.")
         LocalDateTime startsAt,
 
-        @Size(max = 500, message = "note must be at most 500 characters")
+        @Size(max = 500, message = "Use at most 500 characters.")
         String note) {
 }

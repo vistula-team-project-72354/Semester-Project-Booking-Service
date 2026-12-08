@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage bookings</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>Booking service</h1>
+        <nav>
+            <a href="index.html">Book</a>
+            <a href="admin.html" aria-current="page">Manage bookings</a>
+        </nav>
+    </header>
+
+    <main>
+        <p class="notice warn">
+            Demo screen with no authentication: the write endpoints are open on purpose so that the
+            API can be reviewed without credentials.
+        </p>
+
+        <p class="notice bad" id="page-error" hidden></p>
+        <p class="notice ok" id="page-ok" hidden></p>
+
+        <section>
+            <h2>Bookings</h2>
+            <div class="filters">
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="">All</option>
+                        <option value="NEW">New</option>
+                        <option value="CONFIRMED">Confirmed</option>
+                        <option value="DONE">Done</option>
+                        <option value="DECLINED">Declined</option>
+                    </select>
+                </div>
+                <button id="reload" type="button">Reload</button>
+            </div>
+        </section>
+
+        <div class="bookings" id="bookings"></div>
+        <p class="hint" id="list-hint">Loading&hellip;</p>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

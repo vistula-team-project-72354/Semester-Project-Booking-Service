@@ -37,3 +37,6 @@ build/
 
 # Local build log
 /build.log
+
+# Local editor/agent config
+/.claude/

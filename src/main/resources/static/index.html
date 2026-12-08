@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book an appointment</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>Booking service</h1>
+        <nav>
+            <a href="index.html" aria-current="page">Book</a>
+            <a href="admin.html">Manage bookings</a>
+        </nav>
+    </header>
+
+    <main>
+        <p class="notice bad" id="page-error" hidden></p>
+
+        <section>
+            <h2>1 &middot; Choose a service and a day</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="service">Service</label>
+                    <select id="service">
+                        <option value="">Loading&hellip;</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="date">Date</label>
+                    <input type="date" id="date">
+                </div>
+            </div>
+            <p class="hint" id="service-hint"></p>
+        </section>
+
+        <section>
+            <h2>2 &middot; Pick a free time</h2>
+            <div class="slots" id="slots"></div>
+            <p class="hint" id="slots-hint">Choose a service and a date to see free times.</p>
+        </section>
+
+        <section id="details">
+            <h2>3 &middot; Your details</h2>
+            <!--
+                novalidate on purpose: the server validates every field anyway,
+                and its 400 response is shown under each input. Letting the
+                browser block the submit with its own bubble would hide that
+                path and give two different sets of messages. required stays so
+                screen readers still announce the field as mandatory.
+            -->
+            <form id="booking-form" novalidate>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="customerName">Name</label>
+                        <input id="customerName" autocomplete="name" required>
+                        <p class="field-error" data-error-for="customerName" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label for="customerPhone">Phone</label>
+                        <input id="customerPhone" inputmode="tel" autocomplete="tel" placeholder="+48 123 456 789" required>
+                        <p class="field-error" data-error-for="customerPhone" hidden></p>
+                    </div>
+                    <div class="field span-2">
+                        <label for="customerEmail">E-mail <span class="hint">(optional)</span></label>
+                        <input id="customerEmail" type="email" autocomplete="email">
+                        <p class="field-error" data-error-for="customerEmail" hidden></p>
+                    </div>
+                    <div class="field span-2">
+                        <label for="note">Note <span class="hint">(optional)</span></label>
+                        <textarea id="note"></textarea>
+                        <p class="field-error" data-error-for="note" hidden></p>
+                    </div>
+                </div>
+                <p class="field-error" data-error-for="startsAt" hidden></p>
+                <p class="field-error" data-error-for="serviceId" hidden></p>
+                <button class="primary" id="submit" type="submit" disabled>Request this time</button>
+                <p class="hint">Your request arrives as <strong>NEW</strong> and is confirmed by staff.</p>
+            </form>
+        </section>
+
+        <section id="result" hidden>
+            <h2>Request sent</h2>
+            <p class="notice ok" id="result-text"></p>
+            <button id="again" type="button">Book another time</button>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/booking.js"></script>
+</body>
+
+</html>
