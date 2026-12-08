@@ -216,9 +216,25 @@ curl http://localhost:8080/api/stats
 
 Captured after completing one booking in the demo catalogue.
 
-~~~json
-{"totalBookings":1,"byStatus":{"NEW":0,"CONFIRMED":0,"DECLINED":0,"DONE":1},"byService":[{"serviceId":1,"serviceName":"Consultation","bookings":1,"completed":1}],"completedRevenue":40.00}
-~~~
+```json
+{
+  "totalBookings": 1,
+  "byStatus": {
+    "NEW": 0,
+    "CONFIRMED": 0,
+    "DECLINED": 0,
+    "DONE": 1
+  },
+  "byService": [
+    { "serviceId": 1, "serviceName": "Consultation", "bookings": 1, "completed": 1 }
+  ],
+  "completedRevenue": 40.00
+}
+```
+
+`byStatus` always carries all four statuses, so a caller never has to tell
+"none" apart from "not reported". `byService` lists only services that have at
+least one booking, ordered by booking count descending.
 
 Completed revenue uses the current price of each service. Price edits also affect
 reported revenue for past bookings.
