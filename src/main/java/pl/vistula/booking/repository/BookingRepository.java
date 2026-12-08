@@ -1,5 +1,6 @@
 package pl.vistula.booking.repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -46,6 +47,37 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                               @Param("endsAt") LocalDateTime endsAt,
                               @Param("occupying") Collection<BookingStatus> occupying,
                               @Param("excludedId") Long excludedId);
+
+    @Query("select b.status as status, count(b) as bookings from Booking b group by b.status")
+    List<StatusCount> countByStatus();
+
+    @Query("""
+            select s.id as serviceId, s.name as serviceName, count(b) as bookings,
+                   sum(case when b.status = :completedStatus then 1L else 0L end) as completed
+            from Booking b join b.serviceOffering s
+            group by s.id, s.name
+            order by count(b) desc, s.name asc, s.id asc
+            """)
+    List<ServiceCount> countByService(@Param("completedStatus") BookingStatus completedStatus);
+
+    /**
+     * Uses current service prices. Editing a service price also changes the
+     * reported revenue for its past bookings.
+     */
+    @Query("select sum(b.serviceOffering.price) from Booking b where b.status = :status")
+    Optional<BigDecimal> sumRevenueByStatus(@Param("status") BookingStatus status);
+
+    interface StatusCount {
+        BookingStatus getStatus();
+        long getBookings();
+    }
+
+    interface ServiceCount {
+        Long getServiceId();
+        String getServiceName();
+        long getBookings();
+        long getCompleted();
+    }
 
     long countByServiceOfferingId(Long serviceOfferingId);
 
