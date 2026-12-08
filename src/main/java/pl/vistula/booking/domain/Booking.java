@@ -102,13 +102,12 @@ public class Booking {
     /**
      * Moves the booking to {@code target} if the lifecycle allows it.
      *
-     * @throws IllegalStateException when the transition is not allowed; the web
-     *                               layer turns this into HTTP 409
+     * @throws InvalidStatusTransitionException when the lifecycle forbids it; the
+     *                                        web layer turns this into HTTP 409
      */
     public void changeStatusTo(BookingStatus target) {
         if (!status.canTransitionTo(target)) {
-            throw new IllegalStateException(
-                    "Cannot change booking status from " + status + " to " + target);
+            throw new InvalidStatusTransitionException(status, target);
         }
         this.status = target;
     }
