@@ -11,7 +11,7 @@ Semester Project for **Team Project – IT**, Vistula University.
 | Repository | <https://github.com/vistula-team-project-72354/Semester-Project-Booking-Service> |
 | Students | Kateryna Kalyna (ID 72354), Denys Rybka (ID 71661) |
 | Stack | Java 21, Spring Boot 4.2.0, Spring Data JPA, H2 / PostgreSQL |
-| Live demo | not deployed yet — see [Deployment](#deployment) |
+| Demonstration | reproducible local run, one command — see [Deployment](#deployment) |
 
 ## What it does
 
@@ -368,7 +368,20 @@ requests rather than direct pushes to `main`.
 
 ## Deployment
 
-Not deployed yet. The application is a single self-contained jar
-(`./mvnw clean package`, then `java -jar target/booking-service-0.0.1-SNAPSHOT.jar`)
-and reads its database credentials from environment variables, so it runs
-unchanged on any host that can run a JVM.
+The application is delivered as a **reproducible local run** rather than a
+hosted instance. On any machine with JDK 21 or newer, `./mvnw spring-boot:run`
+brings up the whole thing on <http://localhost:8080> — both pages, the REST API and a
+seeded catalogue. There is no Maven to install, no database to provision, no
+credentials to obtain and nothing in the repository to edit first; the
+[Running it](#running-it) section is the complete procedure.
+
+It is built to be hosted, though, and nothing about that would be a code
+change:
+
+- the build produces a single self-contained jar — `./mvnw clean package`, then
+  `java -jar target/booking-service-0.0.1-SNAPSHOT.jar`;
+- the database is chosen by environment variables, not by editing a file (see
+  [Storage](#storage));
+- the PostgreSQL driver is already on the classpath, so switching from the
+  local H2 file to a managed Postgres instance is three variables and a
+  restart.
