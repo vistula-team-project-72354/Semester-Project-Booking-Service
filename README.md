@@ -184,6 +184,7 @@ All endpoints are under `/api`, all bodies are JSON.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/info` | application and team identity |
+| `GET` | `/api/stats` | booking totals by status and service, plus completed revenue |
 | `GET` | `/api/services?active=true` | list services, optionally only active ones |
 | `GET` | `/api/services/{id}` | one service |
 | `POST` | `/api/services` | create a service |
@@ -206,6 +207,21 @@ are produced by Spring *before* a controller is chosen, so the
 they carry Spring's own shorter body.
 
 ### Examples
+
+**Booking statistics**
+
+```bash
+curl http://localhost:8080/api/stats
+```
+
+Captured after completing one booking in the demo catalogue.
+
+~~~json
+{"totalBookings":1,"byStatus":{"NEW":0,"CONFIRMED":0,"DECLINED":0,"DONE":1},"byService":[{"serviceId":1,"serviceName":"Consultation","bookings":1,"completed":1}],"completedRevenue":40.00}
+~~~
+
+Completed revenue uses the current price of each service. Price edits also affect
+reported revenue for past bookings.
 
 **Free times for a service on a given day**
 
@@ -306,7 +322,7 @@ lets the booking page print the message directly under the matching input.
 
 ## Tests
 
-36 tests, run with `./mvnw clean test`. They go through the real HTTP layer with
+38 tests, run with `./mvnw clean test`. They go through the real HTTP layer with
 `MockMvc` against an in-memory database, so the JSON contract and the status
 codes are covered, not only the service classes.
 
@@ -315,6 +331,7 @@ codes are covered, not only the service classes.
 | `InfoControllerTest` | identity endpoint |
 | `ServiceApiTest` | service CRUD, validation, delete refused while bookings exist |
 | `BookingApiTest` | booking CRUD, overlap, opening hours, the whole status workflow, filters |
+| `StatsApiTest` | empty statistics, status counts, per-service ordering and completed revenue |
 | `AvailabilityApiTest` | free-slot calculation, with a fixed `Clock` so "today" is deterministic |
 | `StaticContentTest` | the welcome page forward and the static assets |
 
@@ -326,7 +343,7 @@ what makes the availability tests reproducible.
 | | |
 | --- | --- |
 | **Kateryna Kalyna** (72354) | Domain model and status workflow, repositories, service layer, availability calculation, the whole REST API and error handling, both web pages, the test suite, this README. |
-| **Denys Rybka** (71661) | Booking statistics endpoint (see below), submitted as a separate pull request. |
+| **Denys Rybka** (71661) | Implemented `GET /api/stats`, JPQL aggregation for booking counts and completed revenue, and two API integration tests. |
 
 Collaboration is visible in the repository history: work lands through pull
 requests rather than direct pushes to `main`.
